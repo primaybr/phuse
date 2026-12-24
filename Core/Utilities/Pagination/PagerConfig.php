@@ -157,7 +157,7 @@ class PagerConfig
      * Text for the previous page link
      *
      * The text or HTML displayed for the "Previous" page navigation link.
-     * Common symbols include <, ←, or "Previous" text.
+     * Common symbols include <, <-, or "Previous" text.
      *
      * @var string Text for previous page link
      */
@@ -167,7 +167,7 @@ class PagerConfig
      * Text for the next page link
      *
      * The text or HTML displayed for the "Next" page navigation link.
-     * Common symbols include >, →, or "Next" text.
+     * Common symbols include >, ->, or "Next" text.
      *
      * @var string Text for next page link
      */

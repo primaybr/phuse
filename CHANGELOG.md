@@ -1,5 +1,52 @@
 # Changelog
 
+## v1.3.5 (2026-12-24)
+
+### Core - Database
+
+#### Added: Connection Shortcuts
+
+`Database\Connection` gains `all()`, `resultSet()`, `commit()`, `rollBack()`, and
+`getPdo()`. The handles now default to `null`, so using a connection that never
+opened no longer throws an uninitialized-property error.
+
+#### Added: Optional Statement Timeout for Web Requests (PostgreSQL)
+
+Set `DB_WEB_STATEMENT_TIMEOUT` (for example `10s` or `2500ms`; a bare number is
+milliseconds) to cancel slow queries on public web requests. It is off by default and
+never applies to CLI processes or `/admin` paths.
+
+### Core - HTTP and Routing
+
+#### Fixed: `Session::set()` Without an Active `$_SESSION`
+
+Setting a value when the superglobal was missing raised warnings and lost the value.
+
+#### Changed: `/health` Matches Without the Base Folder
+
+In subdirectory mode, container and load-balancer probes calling
+`http://localhost/health` directly now reach the route. The router also no longer logs
+"No redirect needed" on ordinary requests.
+
+### Core - Utilities
+
+#### Fixed: PHP 8.5 Deprecations in Image Handling
+
+Removed `imagedestroy()` calls, which have had no effect since PHP 8.0.
+
+### Front End
+
+#### Fixed: Toast Close Button Under a Strict Content-Security-Policy
+
+The close button used an inline `onclick`, which a policy without `'unsafe-inline'`
+blocks. It is now bound in `scripts.js`.
+
+### Tests
+
+Added coverage for the connection pool, the database session store and handler, session
+integrity, session configuration, Markdown negotiation and conversion, connection
+shortcuts, the statement timeout, and the health route.
+
 ## v1.3.4 (2026-09-16)
 
 ### Core — Sessions

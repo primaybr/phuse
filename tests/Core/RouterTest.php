@@ -153,4 +153,16 @@ class RouterTest extends TestCase
         $this->assertArrayHasKey('methods', $cachedRoutes);
         $this->assertArrayHasKey('middlewares', $cachedRoutes);
     }
+
+    public function testHealthRouteMatchesWithAndWithoutTheBaseFolder(): void
+    {
+        $this->router->get('/health', 'HealthController', 'index');
+
+        $routes = (new \ReflectionProperty($this->router, 'routes'))->getValue($this->router);
+        $regex  = substr((string) array_key_last($routes), 0, -strlen('@GET'));
+
+        $this->assertMatchesRegularExpression($regex, '/health');
+        $this->assertMatchesRegularExpression($regex, '/' . basename(ROOT) . '/health');
+        $this->assertDoesNotMatchRegularExpression($regex, '/other/health');
+    }
 }

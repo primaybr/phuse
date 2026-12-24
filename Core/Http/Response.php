@@ -20,18 +20,18 @@ class Response
      * Comprehensive collection of HTTP status codes and their corresponding messages.
      *
      * This constant array includes all standard HTTP status codes organized by category:
-     * - 1×× Informational responses
-     * - 2×× Successful responses
-     * - 3×× Redirection messages
-     * - 4×× Client error responses
-     * - 5×× Server error responses
+     * - 1xx Informational responses
+     * - 2xx Successful responses
+     * - 3xx Redirection messages
+     * - 4xx Client error responses
+     * - 5xx Server error responses
      */
     public const STATUS_CODES = [
-        // 1×× Informational
+        // 1xx Informational
         100 => 'Continue',
         101 => 'Switching Protocols',
         102 => 'Processing',
-        // 2×× Success
+        // 2xx Success
         200 => 'OK',
         201 => 'Created',
         202 => 'Accepted',
@@ -42,7 +42,7 @@ class Response
         207 => 'Multi-Status',
         208 => 'Already Reported',
         226 => 'IM Used',
-        // 3×× Redirection
+        // 3xx Redirection
         300 => 'Multiple Choices',
         301 => 'Moved Permanently',
         302 => 'Found',
@@ -51,7 +51,7 @@ class Response
         305 => 'Use Proxy',
         307 => 'Temporary Redirect',
         308 => 'Permanent Redirect',
-        // 4×× Client Error
+        // 4xx Client Error
         400 => 'Bad Request',
         401 => 'Unauthorized',
         402 => 'Payment Required',
@@ -82,7 +82,7 @@ class Response
         444 => 'Connection Closed Without Response',
         451 => 'Unavailable For Legal Reasons',
         499 => 'Client Closed Request',
-        // 5×× Server Error
+        // 5xx Server Error
         500 => 'Internal Server Error',
         501 => 'Not Implemented',
         502 => 'Bad Gateway',

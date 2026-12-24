@@ -24,9 +24,9 @@ use Core\Security\CSRF;
  *   {!! htmlContent !!}            Raw / unescaped HTML output
  *   {# comment #}                  Template comment (stripped from output)
  *   @{{variable}}                  Escaped tag - renders as literal {{variable}}
- *   {% if condition %}…{% endif %}        Conditional block
- *   {% foreach items as item %}…{% endforeach %}  Loop
- *   {% for i in 1..10 %}…{% endfor %}    Numeric range loop
+ *   {% if condition %}...{% endif %}        Conditional block
+ *   {% foreach items as item %}...{% endforeach %}  Loop
+ *   {% for i in 1..10 %}...{% endfor %}    Numeric range loop
  *
  * Single curly braces { } are NOT parsed, so CSS rules and JavaScript
  * code inside templates are completely safe.

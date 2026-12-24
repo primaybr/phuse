@@ -233,7 +233,7 @@ class Pager implements PagerInterface
 
         // $text is always framework-controlled (nav entities like &raquo; or a
         // plain page number), never user input, so it's intentionally not
-        // passed through htmlspecialchars() here — doing so double-encodes
+        // passed through htmlspecialchars() here - doing so double-encodes
         // the entities (e.g. &raquo; becomes the literal text "&raquo;").
         if ($isActive) {
             return '<li ' . $attrString . '><span class="' . $linkClass . '">' . $text . "</span></li>";
@@ -248,7 +248,7 @@ class Pager implements PagerInterface
     private function renderEllipsis(): string
     {
         return '<li class="' . htmlspecialchars($this->config->itemClass) . ' ' . htmlspecialchars($this->config->disabledClass) . '">' .
-               '<span class="' . htmlspecialchars($this->config->linkClass) . '">…</span></li>';
+               '<span class="' . htmlspecialchars($this->config->linkClass) . '">' . "\u{2026}" . '</span></li>';
     }
 
     /**

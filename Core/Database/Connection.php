@@ -11,8 +11,8 @@ use Core\Exception\DatabaseException;
 
 class Connection
 {
-    private ?PDO $handler;
-    private ?PDOStatement $statement;
+    private ?PDO $handler = null;
+    private ?PDOStatement $statement = null;
     private array $boundParams = [];
     private ?string $lastQuery = null;
     private float $lastUsedAt = 0.0;
@@ -242,7 +242,7 @@ class Connection
                 // Caller passed explicit params - PDO binds them (all as PARAM_STR).
                 return $this->statement->execute($params);
             }
-            // Parameters were already bound type-correctly via arrayBind() → bindValue().
+            // Parameters were already bound type-correctly via arrayBind() -> bindValue().
             // Passing an array to execute() would override those bindings (PDO treats
             // everything as PARAM_STR), breaking BOOLEAN, NULL, and INT columns.
             return $this->statement->execute();
@@ -284,6 +284,28 @@ class Connection
         $this->execute();
 
         return $this->statement->fetchAll($type);
+    }
+
+    /**
+     * Fetch all results from the executed query (alias of result())
+     *
+     * @param string $type The fetch type: 'array' (default), 'object', or 'column'
+     * @return array|false The result set or false on failure
+     */
+    public function all(string $type = ''): array|false
+    {
+        return $this->result($type);
+    }
+
+    /**
+     * Fetch all results from the executed query (alias of result())
+     *
+     * @param string $type The fetch type: 'array' (default), 'object', or 'column'
+     * @return array|false The result set or false on failure
+     */
+    public function resultSet(string $type = ''): array|false
+    {
+        return $this->result($type);
     }
 
     /**
@@ -382,6 +404,34 @@ class Connection
     public function cancelTransaction(): bool
     {
         return $this->handler ? $this->handler->rollBack() : false;
+    }
+
+    /**
+     * Commit the current database transaction (PDO-style alias of endTransaction())
+     *
+     * @return bool True on success, false on failure
+     */
+    public function commit(): bool
+    {
+        return $this->endTransaction();
+    }
+
+    /**
+     * Roll back the current database transaction (PDO-style alias of cancelTransaction())
+     *
+     * @return bool True on success, false on failure
+     */
+    public function rollBack(): bool
+    {
+        return $this->cancelTransaction();
+    }
+
+    /**
+     * Get the underlying PDO instance, for driver features this class does not wrap.
+     */
+    public function getPdo(): ?PDO
+    {
+        return $this->handler;
     }
 
     /**

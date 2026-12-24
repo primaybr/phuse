@@ -59,7 +59,7 @@ class Router
      * @var bool $enableRouteCache Whether to persist/read the route table to a
      * file. Default OFF: registering the routes from Config on each request is
      * cheap (a few array builds + small regexes), and the file cache had no
-     * invalidation — a stale Cache/routes.cache would shadow newly added routes
+     * invalidation - a stale Cache/routes.cache would shadow newly added routes
      * until it was deleted by hand on the server. Real PHP speedup comes from
      * OPcache on the .php files, not from serializing this array.
      *
@@ -103,7 +103,7 @@ class Router
      */
     private function loadRoutes(): void
     {
-        // Route caching is disabled by default — see $enableRouteCache.
+        // Route caching is disabled by default - see $enableRouteCache.
         if (!$this->enableRouteCache) {
             return;
         }
@@ -276,7 +276,7 @@ class Router
      */
     private function cacheRoutes(): void
     {
-        // Route caching is disabled by default — see $enableRouteCache.
+        // Route caching is disabled by default - see $enableRouteCache.
         if (!$this->enableRouteCache) {
             return;
         }
@@ -513,6 +513,9 @@ class Router
             // Subdirectory access: include base name, trailing slash optional
             return match ($pattern) {
                 '/' => '~^' . URL_SEPARATOR . $baseName . URL_SEPARATOR . '?$~',
+                // Container/load-balancer probes call http://localhost/health with no
+                // base folder, so the prefix is optional for this one path.
+                '/health' => '~^(?:' . URL_SEPARATOR . $baseName . ')?' . $pattern . URL_SEPARATOR . '?$~',
                 default => '~^' . URL_SEPARATOR . $baseName . $pattern . URL_SEPARATOR . '?$~',
             };
         }
@@ -570,8 +573,6 @@ class Router
             header('HTTP/1.1 301 Moved Permanently');
             header('location: ' . $redirect);
             exit;
-        } else {
-            $this->log->write("No redirect needed");
         }
     }
 

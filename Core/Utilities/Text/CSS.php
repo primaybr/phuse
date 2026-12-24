@@ -14,8 +14,8 @@ namespace Core\Utilities\Text;
  * Key features:
  * - Removes CSS comments (preserves important comments)
  * - Minifies whitespace while preserving necessary spacing
- * - Optimizes values (0px → 0, etc.)
- * - Minifies hex colors (#aabbcc → #abc)
+ * - Optimizes values (0px -> 0, etc.)
+ * - Minifies hex colors (#aabbcc -> #abc)
  * - Handles string optimization
  * - Removes empty selectors
  * - Validates CSS files and URLs
@@ -186,14 +186,14 @@ class CSS
     }
 
     /**
-     * Optimize CSS values (0px → 0, etc.)
+     * Optimize CSS values (0px -> 0, etc.)
      *
      * Converts verbose CSS values to their shorthand equivalents:
-     * - 0px, 0em, 0% → 0
-     * - :0 0 0 0 → :0
-     * - background-position:0 → background-position:0 0
-     * - 0.5 → .5
-     * - border:none → border:0
+     * - 0px, 0em, 0% -> 0
+     * - :0 0 0 0 -> :0
+     * - background-position:0 -> background-position:0 0
+     * - 0.5 -> .5
+     * - border:none -> border:0
      *
      * @param string $css CSS content to process
      * @return string CSS content with optimized values
@@ -209,7 +209,7 @@ class CSS
         // Replace background-position:0 with background-position:0 0
         $css = str_replace('background-position:0', 'background-position:0 0', $css);
 
-        // Remove leading zero from decimal numbers like 0.5 → .5
+        // Remove leading zero from decimal numbers like 0.5 -> .5
         $css = preg_replace('/(\s|:)0+(\.\d+)/', '$1$2', $css);
 
         // Replace border:none and outline:none with border:0 and outline:0
@@ -222,7 +222,7 @@ class CSS
      * Minify color values
      *
      * Converts verbose hex color notation to shorthand:
-     * - #aabbcc → #abc (when all pairs are identical)
+     * - #aabbcc -> #abc (when all pairs are identical)
      * - Preserves other color formats (rgb, hsl, named colors)
      *
      * @param string $css CSS content to process
@@ -230,7 +230,7 @@ class CSS
      */
     private function minifyColors(string $css): string
     {
-        // Minify hex colors by removing repeated characters in #aabbcc → #abc
+        // Minify hex colors by removing repeated characters in #aabbcc -> #abc
         $css = preg_replace('/#([a-f0-9])\1([a-f0-9])\2([a-f0-9])\3/i', '#$1$2$3', $css);
 
         return $css;

@@ -14,11 +14,11 @@ namespace Core\Template;
  *  Filters                   {{name|upper}}  |  {{name|substr:0:1|upper}}
  *  Raw / unescaped HTML      {!! htmlContent !!}
  *  Template comments         {# This comment is stripped #}
- *  Escape output tag         @{{variable}}  →  renders as literal {{variable}}
+ *  Escape output tag         @{{variable}}  ->  renders as literal {{variable}}
  *
- *  Conditionals              {% if condition %} … {% else %} … {% endif %}
- *  Foreach loops             {% foreach items as item %} … {% endforeach %}
- *  Numeric for loops         {% for i in 1..10 %} … {% endfor %}
+ *  Conditionals              {% if condition %} ... {% else %} ... {% endif %}
+ *  Foreach loops             {% foreach items as item %} ... {% endforeach %}
+ *  Numeric for loops         {% for i in 1..10 %} ... {% endfor %}
  *
  * Single curly braces { } are no longer parsed as variable placeholders,
  * so inline CSS and inline JavaScript are 100% safe inside templates.
@@ -118,11 +118,11 @@ trait ParserTrait
     // -----------------------------------------------------------------------
 
     /**
-     * Strips template comments  {# … #}  from the template.
+     * Strips template comments  {# ... #}  from the template.
      * Comments are removed entirely and do not appear in the output.
      *
      * Example:
-     *   {# TODO: remove this later #}  →  (empty)
+     *   {# TODO: remove this later #}  ->  (empty)
      *
      * @param string $template
      * @return string
@@ -137,7 +137,7 @@ trait ParserTrait
      * Use this only for trusted HTML content (e.g. rich-text stored in DB).
      *
      * Example:
-     *   {!! body !!}  →  <p>Hello <strong>world</strong></p>
+     *   {!! body !!}  ->  <p>Hello <strong>world</strong></p>
      *
      * @param string $template
      * @param array  $data
@@ -164,7 +164,7 @@ trait ParserTrait
      * This mirrors Laravel Blade's @{{ }} escaping mechanism.
      *
      * Example:
-     *   @{{variable}}  →  {{variable}}  (literal, not replaced)
+     *   @{{variable}}  ->  {{variable}}  (literal, not replaced)
      *
      * @param string $template
      * @param array  &$escapedBlocks  Storage for protected blocks
@@ -334,8 +334,8 @@ trait ParserTrait
 
             case 'stars':
                 $rating = round((float) $value);
-                $filled = str_repeat('★', (int) $rating);
-                $empty  = str_repeat('☆', 5 - (int) $rating);
+                $filled = str_repeat("\u{2605}", (int) $rating);
+                $empty  = str_repeat("\u{2606}", 5 - (int) $rating);
                 return $filled.$empty;
 
             default:
@@ -350,7 +350,7 @@ trait ParserTrait
     /**
      * Resolves  {{expression}}  placeholders (dot-notation, ternary, string
      * multiplication).  Filters are handled by parseFilters() first, so any
-     * remaining {{…}} that contains a pipe is left untouched.
+     * remaining {{...}} that contains a pipe is left untouched.
      *
      * Single { } are NOT matched, so CSS rules such as
      *   .btn { color: red; }
@@ -364,7 +364,7 @@ trait ParserTrait
      */
     protected function parseNestedProperties(string $template, array $data): string
     {
-        // Only match {{ … }} - single braces are ignored entirely
+        // Only match {{ ... }} - single braces are ignored entirely
         $pattern = '~\{\{([^{}]+)\}\}~';
 
         return preg_replace_callback($pattern, function (array $matches) use ($data): string {
@@ -380,7 +380,7 @@ trait ParserTrait
                 return $this->evaluateTernaryOperator($expression, $data);
             }
 
-            // Python-style string multiplication  '★' * rating
+            // Python-style string multiplication  '*' * rating
             if (preg_match("/^'[^']*'\\s*\\*\\s*.+|.*\\*\\s*'[^']*'$/", $expression)) {
                 return $this->evaluateStringMultiplication($expression, $data);
             }
@@ -423,7 +423,7 @@ trait ParserTrait
     }
 
     /**
-     * Evaluates Python-style string multiplication  '★' * count .
+     * Evaluates Python-style string multiplication  '*' * count .
      */
     protected function evaluateStringMultiplication(string $expression, array $data): string
     {
@@ -485,7 +485,7 @@ trait ParserTrait
     protected function evaluateComplexExpression(string $expression, array $data): string
     {
         // Handle the specific case of rating stars:
-        // {{'★' * (product.rating|round)}}{{'☆' * (5 - product.rating|round)}}
+        // {{'*' * (product.rating|round)}}{{'*' * (5 - product.rating|round)}}
         if (preg_match(
             '/\{\{\'(.)\'\s*\*\s*\(([^|]+)\|round\)\}\}\{\{\'(.)\'\s*\*\s*\(5\s*-\s*([^|]+)\|round\)\}\}/',
             $expression,
@@ -540,7 +540,7 @@ trait ParserTrait
 
     /**
      * Handles legacy block-style array loops:
-     *   {{items}}  …row content with {{key}} …  {{/items}}
+     *   {{items}}  ...row content with {{key}} ...  {{/items}}
      *
      * This complements the modern {% foreach %} tag. It is kept for
      * backward compatibility and advanced use-cases.
@@ -558,7 +558,7 @@ trait ParserTrait
     {
         $replace = [];
 
-        // Block pattern: {{varname}} … content … {{/varname}}
+        // Block pattern: {{varname}} ... content ... {{/varname}}
         $pattern = '~\{\{\s*'.preg_quote((string) $var).'\s*\}\}(.+?)\{\{\s*/'.preg_quote((string) $var).'\s*\}\}~s';
         preg_match_all($pattern, $template, $matches, PREG_SET_ORDER);
 
@@ -576,7 +576,7 @@ trait ParserTrait
                         }
                         continue;
                     }
-                    // Map {{key}} → value for each cell in the row
+                    // Map {{key}} -> value for each cell in the row
                     $arr['{{'.$key.'}}'] = $this->escapeForOutput($val);
                 }
 
@@ -594,8 +594,8 @@ trait ParserTrait
      * Main template parsing entry point.
      *
      * Processing pipeline:
-     *  1. Protect @{{…}} escaped tags
-     *  2. Strip {# … #} comments
+     *  1. Protect @{{...}} escaped tags
+     *  2. Strip {# ... #} comments
      *  3. Process {!! raw !!} output
      *  4. Replace scalar & array placeholders via strtr
      *  5. Parse {% if %} / {% foreach %} / {% for %} control flow
@@ -618,11 +618,11 @@ trait ParserTrait
     {
         $this->data = $data;
 
-        // Step 1 - protect escaped syntax @{{…}}
+        // Step 1 - protect escaped syntax @{{...}}
         $escapedBlocks = [];
         $template = $this->parseEscapedSyntax($template, $escapedBlocks);
 
-        // Step 2 - strip comments {# … #}
+        // Step 2 - strip comments {# ... #}
         $template = $this->parseComments($template);
 
         // Step 3 - raw output {!! var !!}
@@ -651,7 +651,7 @@ trait ParserTrait
         // Step 7 - nested properties  {{user.profile.age}}
         $template = $this->parseNestedProperties($template, $this->data);
 
-        // Step 8 - restore escaped @{{}} → {{}}
+        // Step 8 - restore escaped @{{}} -> {{}}
         $template = $this->restoreEscapedSyntax($template, $escapedBlocks);
 
         return $template;
@@ -998,7 +998,7 @@ trait ParserTrait
 
     /**
      * Flattens a nested array/object into dot-notation keys.
-     * e.g. ['profile' => ['age' => 30]]  →  ['prefix.profile.age' => 30]
+     * e.g. ['profile' => ['age' => 30]]  ->  ['prefix.profile.age' => 30]
      */
     protected function flattenArray($data, string $prefix = '', array &$result = []): array
     {

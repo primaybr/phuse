@@ -373,7 +373,7 @@ trait ImageTrait
 
         // Clean up original image resource
         if ($originalImage !== $resizedImage) {
-            imagedestroy($originalImage);
+            $originalImage = null;
         }
 
         $this->image = $resizedImage;
@@ -408,7 +408,6 @@ trait ImageTrait
             return $this;
         }
 
-        imagedestroy($this->image);
         $this->image = $croppedImage;
         return $this;
     }
@@ -432,7 +431,6 @@ trait ImageTrait
             return $this;
         }
 
-        imagedestroy($this->image);
         $this->image = $rotatedImage;
         return $this;
     }
@@ -469,7 +467,6 @@ trait ImageTrait
             return $this;
         }
 
-        imagedestroy($this->image);
         $this->image = $newImage;
         return $this;
     }
@@ -513,7 +510,6 @@ trait ImageTrait
             $this->errors[] = 'Failed to apply watermark';
         }
 
-        imagedestroy($watermark);
         return $this;
     }
 

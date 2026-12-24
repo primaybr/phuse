@@ -410,12 +410,7 @@ class Phuse {
         <i class="pi ${c.icon}" style="color:${c.text};font-size:1rem;flex-shrink:0;"></i>
         <strong style="flex:1;font-size:.875rem;color:${c.text};">${c.label}</strong>
         <button type="button" aria-label="Close"
-          style="background:none;border:none;cursor:pointer;padding:2px;display:flex;align-items:center;color:${c.text};opacity:.8;pointer-events:auto;"
-          onclick="
-            var w=this.closest('[style]');
-            w.style.opacity='0';w.style.transform='translateX(110%)';
-            setTimeout(function(){w.remove();},300);
-          ">
+          style="background:none;border:none;cursor:pointer;padding:2px;display:flex;align-items:center;color:${c.text};opacity:.8;pointer-events:auto;">
           <i class="pi pi-x" style="font-size:.875rem;"></i>
         </button>
       </div>
@@ -442,6 +437,8 @@ class Phuse {
         if (container.children.length === 0) container.remove();
       }, 300);
     };
+    // Bound here, not as an onclick attribute, which a strict CSP blocks
+    wrap.querySelector('button').addEventListener('click', dismiss);
     setTimeout(dismiss, duration);
 
     return wrap;

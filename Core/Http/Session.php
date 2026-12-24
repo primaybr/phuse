@@ -381,11 +381,16 @@ final class Session
         if ($value === null) {
             // Setting null removes the key - callers use set($key, null) to
             // clear one-time state (pending flags, consumed challenges).
-            unset($_SESSION[$key]);
-            $this->session = $_SESSION;
+            if (isset($_SESSION)) {
+                unset($_SESSION[$key]);
+            }
+            $this->session = $_SESSION ?? [];
             return true;
         }
 
+        if (!isset($_SESSION)) {
+            $_SESSION = [];
+        }
         $_SESSION[$key] = $value;
         $this->session = $_SESSION;
         return true;
