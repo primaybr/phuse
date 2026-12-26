@@ -199,6 +199,59 @@ Phuse is an open-source project, and you are welcome to contribute to its develo
 
 ## Latest Changes
 
+The main changes per release. See [CHANGELOG.md](CHANGELOG.md) for full details.
+
+### v1.3.6 (2026-12-26)
+
+- **Security: saved values are no longer logged** - `Model::save()` wrote every bound value, including password hashes, to PHP's `error_log`. Clear existing logs after updating.
+- **Fixed saving to PostgreSQL tables without an `id` column** - `save()` returns `true` for join tables such as `user_roles`, and when an ignored duplicate was not inserted.
+- **Fixed transactions left open** - `Model::transaction()` rolls back on any `\Throwable`, and the connection pool rolls back a transaction its borrower never finished.
+- **Fixed stale query cache results** - queries with bound values, time or random functions, or row locks are no longer cached.
+
+### v1.3.5 (2026-12-24)
+
+- **Connection shortcuts** - `all()`, `resultSet()`, `commit()`, `rollBack()` and `getPdo()` on `Database\Connection`.
+- **Optional statement timeout for web requests (PostgreSQL)** - set `DB_WEB_STATEMENT_TIMEOUT`; off by default.
+- **Fixes** - `Session::set()` without an active `$_SESSION`, `/health` in subdirectory installs, PHP 8.5 image deprecations, and the toast close button under a strict Content-Security-Policy.
+
+### v1.3.4 (2026-09-16)
+
+- **Sessions** - hijacking protection now takes effect, the lifetime is configurable, and `SESSION_DRIVER` selects files, Redis or a PostgreSQL-backed store.
+- **Database** - dropped connections reconnect, batch writes clear the query cache, compiled SQL keeps its escaped quotes, and PostgreSQL sessions run in UTC.
+- **HTTP** - trusted proxies accept CIDR ranges, `Response::json()` handles invalid UTF-8, and pages can be served as Markdown on request.
+- **Utilities** - large images are rejected before they exhaust memory, upload errors state the reason, and `Str::displayDateTime()` was added.
+
+### v1.3.3 (2026-08-11)
+
+- **Fixed stale admin screens** - the query cache is disabled for paths containing `/admin/`.
+- **Icons** - 15 new glyphs.
+
+### v1.3.2 (2026-08-06)
+
+- **Fixed a crash on very large pages** - the HTML minifier keeps its input when a regular expression hits PHP's backtrack limit.
+
+### v1.3.1 (2026-08-05)
+
+- **Quieter router** - successful requests no longer write route timings to the log.
+
+### v1.3.0 (2026-07-23)
+
+- **Query cache cleared per table** - a write no longer clears the entire query cache.
+- **Fixed a crash on animated WebP images** - they are rejected before GD decodes them.
+
+### v1.2.9 (2026-07-10)
+
+- **Security: template conditions no longer use `eval()`** - a small expression parser replaces it.
+- **Security: `{{ variable }}` output is escaped automatically** - wrap trusted HTML in `Core\Template\SafeHtml`.
+- **Added** - `CSRFMiddleware`, `Core\Security\Nonce` and `.env` file support.
+- **Fixed** - the session cookie's hardcoded `Secure` flag, route cache invalidation, and double-encoded pagination links.
+
+### v1.2.8b to v1.2.8d (2026-07-06 to 2026-07-08)
+
+- **Security headers** - `SecurityHeadersMiddleware` applies to every response.
+- **Performance** - the template cache now serves cached copies, and responses are compressed with gzip.
+- **Fixed `whereIn()` with `update()` and `delete()`** - conditions were dropped or rejected.
+
 ### v1.2.8 (2026-07-02)
 
 #### Bug Fixes
