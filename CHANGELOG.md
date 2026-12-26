@@ -1,5 +1,28 @@
 # Changelog
 
+## v1.3.6 (2026-12-24)
+
+### Core - Database
+
+#### Security: Saved Values No Longer Logged
+
+`Model::save()` wrote every bound value, including password hashes, to PHP's `error_log`.
+Clear existing logs after updating.
+
+#### Fixed: Saving to Tables Without an `id` Column (PostgreSQL)
+
+`save()` failed on join tables such as `user_roles`. It now returns `true` when the row has
+no primary key column or an ignored duplicate was not inserted.
+
+#### Fixed: Transactions Left Open
+
+`Model::transaction()` rolls back on any `\Throwable`, not only `\Exception`. The connection
+pool also rolls back a transaction that its borrower opened and never finished.
+
+#### Fixed: Stale Query Cache Results
+
+Queries with bound values, time or random functions, or row locks are no longer cached.
+
 ## v1.3.5 (2026-12-24)
 
 ### Core - Database

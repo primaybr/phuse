@@ -230,6 +230,12 @@ class QueryCache
             return false;
         }
         
+        // Results that depend on the clock, on chance, or on a row lock are only
+        // valid for the moment they were read
+        if (preg_match('/\b(?:NOW|RANDOM|CLOCK_TIMESTAMP)\s*\(|\bCURRENT_(?:DATE|TIME|TIMESTAMP)\b|\bFOR\s+(?:NO\s+KEY\s+)?(?:UPDATE|SHARE)\b/i', $query) === 1) {
+            return false;
+        }
+
         // Check for excluded tables
         $excludedTables = $this->config['exclude_tables'] ?? [];
         foreach ($excludedTables as $table) {

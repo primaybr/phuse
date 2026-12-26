@@ -29,6 +29,11 @@ class ConnectionPool
     private array $busyConnections = [];
 
     /**
+     * @var \WeakMap<Connection, bool>|null Whether each connection was already inside a transaction at checkout
+     */
+    private ?\WeakMap $openAtCheckout = null;
+
+    /**
      * @var array Connection configuration
      */
     private array $config;
@@ -103,16 +108,14 @@ class ConnectionPool
         while (!empty($this->availableConnections)) {
             $connection = array_pop($this->availableConnections);
             if ($this->isConnectionValid($connection)) {
-                $this->busyConnections[] = $connection;
-                return $connection;
+                return $this->checkOut($connection);
             }
 
             // Connection is dead - attempt reconnect
             try {
                 $connection->reconnect();
                 if ($this->isConnectionValid($connection)) {
-                    $this->busyConnections[] = $connection;
-                    return $connection;
+                    return $this->checkOut($connection);
                 }
             } catch (\Throwable) {
                 // Reconnect failed, discard
@@ -127,12 +130,23 @@ class ConnectionPool
             $connection = $this->createConnection();
             if ($connection) {
                 $this->currentConnections++;
-                $this->busyConnections[] = $connection;
-                return $connection;
+                return $this->checkOut($connection);
             }
         }
 
         throw new DatabaseException('No database connections available. Maximum connections reached (' . $this->maxConnections . ').');
+    }
+
+    /**
+     * Mark a connection busy, remembering whether a transaction was already open.
+     */
+    private function checkOut(Connection $connection): Connection
+    {
+        $this->openAtCheckout ??= new \WeakMap();
+        $this->openAtCheckout[$connection] = $connection->inTransaction();
+        $this->busyConnections[] = $connection;
+
+        return $connection;
     }
 
     /**
@@ -147,6 +161,17 @@ class ConnectionPool
         $key = array_search($connection, $this->busyConnections, true);
         if ($key !== false) {
             unset($this->busyConnections[$key]);
+        }
+
+        // A transaction opened by this borrower and never finished would otherwise
+        // swallow the next borrower's writes. One that was already open belongs to
+        // someone else still holding the connection, so it is left alone.
+        if ($connection->inTransaction() && !($this->openAtCheckout[$connection] ?? false)) {
+            try {
+                $connection->cancelTransaction();
+            } catch (\Throwable) {
+                // Dead connection: validity is checked on the next checkout
+            }
         }
 
         if (method_exists($connection, 'touchLastUsed')) {

@@ -1031,7 +1031,8 @@ class Model
             $result = $callback($this);
             $this->commit();
             return $result;
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            // \Throwable, not \Exception: a TypeError must not leave the transaction open
             $this->rollback();
             throw $e;
         }
@@ -1663,14 +1664,12 @@ class Model
         // Store binds BEFORE compile() resets them
         $bindsForExecution = $this->builder->binds;
 
-        // Debug: Log binds before execution
-        error_log("Model save: Binds array = " . json_encode($bindsForExecution));
-
         // Now compile the query
         $query = $this->builder->compile();
 
         if (strtolower($this->dbconfig->driver) === 'pgsql') {
-            $this->db->query($query . ' RETURNING ' . $this->primaryKey);
+            // Not the key column by name: join tables have no single-column key
+            $this->db->query($query . ' RETURNING *');
         } else {
             $this->db->query($query);
         }
@@ -1689,19 +1688,14 @@ class Model
 
                 // For PostgreSQL with RETURNING clause, fetch the returned ID
                 if (strtolower($this->dbconfig->driver) === 'pgsql') {
-                    try {
-                        $result = $this->db->single();
-                        if ($result && isset($result[$this->primaryKey])) {
-                            // Return the ID as-is for UUID fields, don't cast to int
-                            return $result[$this->primaryKey];
-                        }
-                    } catch (\PDOException $returningException) {
-                        // If RETURNING clause fails, fall back to lastInsertId()
-                        error_log("PostgreSQL RETURNING clause failed, falling back to lastInsertId(): " . $returningException->getMessage());
-                    }
+                    $result = $this->db->single();
+
+                    // The ID as-is (UUIDs are strings), or true when the table has no
+                    // such column or a duplicate was ignored. lastInsertId() cannot help
+                    // here: without a sequence it fails and aborts an open transaction.
+                    return $result[$this->primaryKey] ?? true;
                 }
 
-                // For other databases, or as fallback for PostgreSQL
                 try {
                     return $this->db->lastInsertId();
                 } catch (\PDOException $lastIdException) {
@@ -1892,8 +1886,13 @@ class Model
         $this->lastDebugQuery = $query;
         $this->lastDebugBinds = $bindsForExecution;
 
+        // Only queries without bound values are cached. Results for bound queries
+        // were written under a key that never matched on lookup, so they have
+        // always been read from the database; callers rely on that freshness.
+        $cacheable = $this->queryCache && empty($bindsForExecution) && $this->queryCache->shouldCacheQuery($query);
+
         // Check cache first for SELECT queries
-        if ($this->queryCache && $this->queryCache->shouldCacheQuery($query)) {
+        if ($cacheable) {
             $cacheKey = $this->queryCache->generateKey($query, $bindsForExecution);
 
             if ($this->queryCache->hasValidCache($cacheKey)) {
@@ -1933,17 +1932,11 @@ class Model
             $pdoError = $e->getMessage();
             $errorMessage = "Database query execution failed - " . $debugInfo . " - PDO Error: " . $pdoError;
 
-            // Cache the failed result (false) for failed queries too
-            if ($this->queryCache && $this->queryCache->shouldCacheQuery($this->lastDebugQuery)) {
-                $cacheKey = $this->queryCache->generateKey($this->lastDebugQuery, $this->lastDebugBinds);
-                $this->queryCache->storeResult($cacheKey, false);
-            }
             throw DatabaseException::queryError($this->lastDebugQuery, $errorMessage, [], $e);
         }
 
         // Cache the result if caching is enabled and this is a cacheable query
-        if ($this->queryCache && $this->queryCache->shouldCacheQuery($query)) {
-            $cacheKey = $this->queryCache->generateKey($query, $this->builder->binds);
+        if ($cacheable) {
             $this->queryCache->storeResult($cacheKey, $result);
         }
 

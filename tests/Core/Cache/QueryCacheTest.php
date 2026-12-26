@@ -35,6 +35,14 @@ final class QueryCacheTest extends TestCase
         $this->assertStringContainsString('canonical_products', $key);
     }
 
+    public function testQueriesThatDependOnTheMomentAreNotCached(): void
+    {
+        $this->assertTrue($this->cache->shouldCacheQuery('SELECT * FROM foo'));
+        foreach (['SELECT * FROM foo WHERE at <= NOW()', 'SELECT * FROM foo ORDER BY RANDOM()', 'SELECT * FROM foo FOR UPDATE'] as $sql) {
+            $this->assertFalse($this->cache->shouldCacheQuery($sql), $sql);
+        }
+    }
+
     public function testClearTableCacheOnlyRemovesEntriesForThatTable(): void
     {
         $fooKey = $this->cache->generateKey('SELECT * FROM foo', []);
